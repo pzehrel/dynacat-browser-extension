@@ -1,0 +1,105 @@
+#extension-controls {
+    color: var(--color-text-highlight);
+    font-size: 1.4rem;
+}
+
+#extension-controls [hidden] {
+    display: none;
+}
+
+.extension-panel {
+    position: fixed;
+    z-index: 15;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(40rem, calc(100% - 3rem));
+    padding: 2.4rem;
+    border: 1px solid var(--color-widget-content-border);
+    border-radius: var(--border-radius);
+    background-color: var(--color-widget-background);
+}
+
+#connection-settings {
+    z-index: 16;
+}
+
+#server-form {
+    display: grid;
+    gap: 1.2rem;
+}
+
+#settings-title {
+    font-size: 1.8rem;
+    margin: 0 0 0.4rem;
+}
+
+#server-address {
+    width: 100%;
+    border: 1px solid var(--color-widget-content-border);
+    border-radius: var(--border-radius);
+    padding: 0.9rem 1rem;
+    font: inherit;
+    color: inherit;
+    background-color: var(--color-background);
+}
+
+#settings-error {
+    color: var(--color-negative);
+}
+
+.extension-actions {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: 1rem;
+    margin-top: 0.6rem;
+}
+
+.extension-actions button,
+#open-settings {
+    display: inline-grid;
+    place-items: center;
+    padding: 0.7rem 1.3rem;
+    color: inherit;
+    font: inherit;
+    border: 1px solid var(--color-widget-content-border);
+    border-radius: var(--border-radius);
+    background-color: var(--color-widget-background-highlight);
+    cursor: pointer;
+}
+
+.extension-actions button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.extension-actions a,
+#save-settings {
+    color: var(--color-primary);
+}
+
+#open-settings {
+    position: fixed;
+    right: 1.5rem;
+    top: 1.5rem;
+    z-index: 17;
+    padding: 0.6rem;
+}
+
+#extension-controls[data-dashboard-ready] #connection-status {
+    top: auto;
+    left: auto;
+    bottom: 2rem;
+    right: 1.5rem;
+    transform: none;
+}
+
+@media (max-width: 768px) {
+    #extension-controls[data-dashboard-ready] #connection-status {
+        bottom: calc(var(--mobile-navigation-height) + 1rem);
+    }
+}
+
+#dynacat-dashboard {
+    height: 100%;
+}

@@ -5,14 +5,33 @@ import { build } from 'vite'
 import { expect, it } from 'vitest'
 import { version } from '../package.json'
 
-it('builds a Chrome extension package with the project version', async () => {
+it('packages a local new tab without mandatory site access or page injection', async () => {
   const outDir = await mkdtemp(join(tmpdir(), 'dynacat-build-'))
 
   try {
     await build({ build: { outDir }, logLevel: 'silent' })
-    const manifest = await readFile(join(outDir, 'manifest.json'), 'utf8')
-    expect(JSON.parse(manifest)).toMatchObject({ manifest_version: 3, version })
-    expect(await readFile(join(outDir, 'index.html'), 'utf8')).toContain('<title>Dynacat</title>')
+    const manifest = JSON.parse(await readFile(join(outDir, 'manifest.json'), 'utf8'))
+    expect(manifest).toMatchObject({
+      manifest_version: 3,
+      version,
+      chrome_url_overrides: { newtab: 'index.html' },
+      permissions: ['storage'],
+      optional_host_permissions: ['http://*/*', 'https://*/*'],
+    })
+    expect(manifest).not.toHaveProperty('host_permissions')
+    expect(manifest).not.toHaveProperty('content_scripts')
+
+    const html = await readFile(join(outDir, manifest.chrome_url_overrides.newtab), 'utf8')
+    expect(html).toContain('<title>Dynacat</title>')
+    expect(html).not.toMatch(/<iframe\b|\bautofocus\b/i)
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([^<]*)<\/script>/g)]
+    expect(scripts).toHaveLength(1)
+    for (const [, attributes, contents] of scripts) {
+      expect(contents).toBe('')
+      const localScript = /\bsrc="(\.\/assets\/[\w.-]+\.js)"/.exec(attributes!)?.[1]
+      expect(localScript).toBeDefined()
+      expect(await readFile(join(outDir, localScript!), 'utf8')).not.toBe('')
+    }
   }
   finally {
     await rm(outDir, { recursive: true, force: true })

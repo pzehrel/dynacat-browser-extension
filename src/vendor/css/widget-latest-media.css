@@ -1,0 +1,141 @@
+    .latest-media-grid { --cards-per-row: var(--lm-columns); }
+    @container widget (max-width: 900px) {
+        .latest-media-grid { --cards-per-row: min(var(--lm-columns), 5); }
+    }
+    @container widget (max-width: 650px) {
+        .latest-media-grid { --cards-per-row: min(var(--lm-columns), 4); }
+    }
+    @container widget (max-width: 450px) {
+        .latest-media-grid { --cards-per-row: min(var(--lm-columns), 3); }
+    }
+
+    .latest-media-card {
+        position: relative;
+        aspect-ratio: 2 / 3;
+        border-radius: 0.3rem;
+        overflow: hidden;
+        background: var(--color-separator);
+        cursor: pointer;
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        transition: filter 0.15s ease;
+        filter: brightness(0.9);
+        z-index: 0;
+        container: lm-card / inline-size;
+    }
+
+    .latest-media-card:hover {
+        filter: brightness(1);
+    }
+
+    .latest-media-thumb {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        display: block;
+    }
+
+    .latest-media-thumb-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-text-subdue);
+    }
+
+    .latest-media-thumb-placeholder svg {
+        width: 2rem;
+        height: 2rem;
+        opacity: 0.35;
+    }
+
+    .latest-media-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 5rem 0.6rem 0.55rem;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.5) 30%, rgba(0, 0, 0, 0.92));
+        display: flex;
+        flex-direction: column;
+        gap: 0.18rem;
+        pointer-events: none;
+    }
+
+    .latest-media-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #fff;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.25;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .latest-media-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.1rem 0.4rem;
+    }
+
+    .latest-media-meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+        font-size: 1.05rem;
+        color: rgba(255, 255, 255, 0.82);
+        white-space: nowrap;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+        flex-shrink: 0;
+    }
+
+    .latest-media-meta-item svg {
+        width: 1.1rem;
+        height: 1.1rem;
+        flex-shrink: 0;
+        stroke: currentColor;
+    }
+
+    @container lm-card (max-width: 170px) {
+        .latest-media-overlay { padding: 4rem 0.45rem 0.4rem; gap: 0.1rem; }
+        .latest-media-title {
+            font-size: 1.1rem;
+            white-space: normal;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .latest-media-meta { gap: 0 0.35rem; }
+        .latest-media-meta-item { font-size: 0.95rem; }
+        .latest-media-meta-item svg { width: 0.95rem; height: 0.95rem; }
+    }
+
+    @container lm-card (max-width: 120px) {
+        .latest-media-title { font-size: 1rem; }
+        .latest-media-meta-item { font-size: 0.9rem; }
+        .latest-media-meta-item svg { display: none; }
+    }
+
+    /* Fix button background to match widget, not page; align bottom spacing with card gap */
+    .widget-type-latest-media .cards-grid.collapsible-container + .expand-toggle-button {
+        background-color: var(--color-widget-background);
+        position: relative;
+        z-index: 1;
+        padding-bottom: calc(var(--widget-content-vertical-padding) * 0.7);
+    }
+
+    .widget-type-latest-media .cards-grid.collapsible-container + .expand-toggle-button.container-expanded {
+        position: sticky;
+    }
+
+    .latest-media-empty {
+        color: var(--color-subtext);
+        font-size: 1.2rem;
+        text-align: center;
+        padding: 1rem 0;
+    }
