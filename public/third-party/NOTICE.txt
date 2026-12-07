@@ -1,0 +1,19 @@
+Dynacat
+Source: https://github.com/Panonim/dynacat/tree/07781b5c9218e545d598ccb1b26560dac6d6bc52
+License: GNU Affero General Public License, version 3 (Dynacat-LICENSE)
+
+The extension includes Dynacat dashboard JavaScript, styles and favicon.
+Modified on 2026-12-07 for local Chrome extension loading, sanitized HTML,
+credentialed server requests and the extension's widget update lifecycle.
+Source for this extension and its modifications:
+https://github.com/pzehrel/dynacat-browser-extension
+
+Idiomorph
+Source: https://github.com/bigskysoftware/idiomorph
+License: Zero-Clause BSD (Idiomorph-LICENSE)
+Bundled from the Dynacat revision above. Modified to export the morph module.
+
+JetBrains Mono
+Source: https://github.com/JetBrains/JetBrainsMono
+License: SIL Open Font License 1.1 (JetBrainsMono-OFL.txt)
+The bundled font is unmodified from the Dynacat revision above.

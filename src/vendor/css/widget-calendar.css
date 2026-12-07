@@ -1,0 +1,178 @@
+.old-calendar-day {
+    width: calc(100% / 7);
+    text-align: center;
+    padding: 0.6rem 0;
+}
+
+.old-calendar-day-today {
+    border-radius: var(--border-radius);
+    background-color: hsl(var(--bghs), calc(var(--scheme) (var(--scheme) (var(--bgl)) + 6%)));
+    color: var(--color-text-highlight);
+}
+
+.calendar-dates {
+    text-align: center;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.calendar-date {
+    padding: 0.4rem 0;
+    color: var(--color-text-base);
+    position: relative;
+    border-radius: var(--border-radius);
+    background: none;
+    border: none;
+    font: inherit;
+}
+
+.calendar-current-date {
+    border-radius: var(--border-radius);
+    background-color: var(--color-popover-border);
+    color: var(--color-text-highlight);
+}
+
+.calendar-spillover-date {
+    color: var(--color-text-subdue);
+}
+
+.calendar-header-button {
+    position: relative;
+    cursor: pointer;
+    width: 2rem;
+    height: 2rem;
+    z-index: 1;
+    background: none;
+    border: none;
+}
+
+.calendar-header-button::before {
+    content: '';
+    position: absolute;
+    inset: -0.2rem;
+    border-radius: var(--border-radius);
+    background-color: var(--color-text-subdue);
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: -1;
+}
+
+.calendar-header-button:hover::before {
+    opacity: 0.4;
+}
+
+.calendar-undo-button {
+    display: inline-block;
+    vertical-align: text-top;
+    width: 2rem;
+    height: 2rem;
+    margin-left: 0.7rem;
+}
+
+.calendar-release {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 0.25rem;
+    cursor: pointer;
+}
+
+.calendar-release-indicator {
+    width: 55%;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-primary);
+}
+
+.calendar-release-indicator-available {
+    background: var(--color-positive);
+}
+
+.calendar-release-indicator-released {
+    background: var(--color-negative);
+}
+
+.calendar-release-indicator-upcoming {
+    background: var(--color-upcoming);
+}
+
+.calendar-spillover-date .calendar-release-indicator {
+    filter: brightness(0.55);
+}
+
+.calendar-release-card {
+    text-decoration: none;
+    text-align: left;
+}
+
+.calendar-release-card-available.calendar-release-color-title .calendar-release-title,
+.calendar-release-card-available.calendar-release-color-icon .calendar-release-type-icon {
+    color: var(--color-positive);
+}
+
+.calendar-release-card-released.calendar-release-color-title .calendar-release-title,
+.calendar-release-card-released.calendar-release-color-icon .calendar-release-type-icon {
+    color: var(--color-negative);
+}
+
+.calendar-release-card-upcoming.calendar-release-color-title .calendar-release-title,
+.calendar-release-card-upcoming.calendar-release-color-icon .calendar-release-type-icon {
+    color: var(--color-upcoming);
+}
+
+.calendar-release-type-icon {
+    flex-shrink: 0;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -0.3rem;
+    color: var(--color-text-subdue);
+}
+
+.calendar-release-type-icon svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    display: block;
+}
+
+.calendar-release-thumb {
+    position: relative;
+    width: 3.4rem;
+    aspect-ratio: 2 / 3;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.calendar-release-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.calendar-thumb-spinner {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-popover-border);
+}
+
+.calendar-thumb-spinner::before {
+    content: '';
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    border: 2px solid var(--color-text-subdue);
+    border-top-color: var(--color-primary);
+    animation: calendarThumbSpin 700ms infinite linear;
+}
+
+@keyframes calendarThumbSpin {
+    to { transform: rotate(360deg); }
+}

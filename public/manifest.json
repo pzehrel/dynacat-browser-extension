@@ -1,5 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Dynacat",
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": ["storage"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' http: https: data:; media-src http: https:; connect-src http: https:"
+  }
 }

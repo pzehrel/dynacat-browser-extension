@@ -1,6 +1,14 @@
 # Dynacat 浏览器扩展
 
-仓库已具备 Chrome Manifest V3 构建和检查工具。
+在 Chrome 新标签页查看 Dynacat 仪表盘。打开新标签页后，可以直接在地址栏输入网址或搜索。
+
+## 安装
+
+1. 构建扩展。
+2. 打开 `chrome://extensions`，启用「开发者模式」，选择「加载已解压的扩展程序」，然后选择 `dist/`。
+3. 按 `Ctrl+T` 打开新标签页。填写 Dynacat 服务器地址，保留站点的路径前缀，然后保存并授权。
+
+若服务器要求登录，点击「登录 Dynacat」，在原网页登录后回到新标签页重试。点击仪表盘内的编辑图标可在原网页打开配置。
 
 ## 构建和检查
 
@@ -12,7 +20,7 @@ pnpm check
 pnpm build
 ```
 
-`pnpm check` 运行 ESLint、TypeScript 检查和 Vitest。测试在临时目录构建，核对产物的 Manifest V3、版本号和 HTML 入口。`pnpm build` 输出到 `dist/`。
+`pnpm check` 运行 ESLint、TypeScript 检查和 Vitest。`pnpm build` 输出到 `dist/`。
 
 - `pnpm lint:fix` 自动修复支持修复的风格问题。
 - `pnpm test:watch` 监听变更并重新运行测试。
