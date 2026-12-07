@@ -74,3 +74,26 @@ button:disabled {
 #settings-message[data-error] {
     color: #ffb1b1;
 }
+
+#embed-help {
+    margin: 12px 0 6px;
+}
+
+.viewer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.viewer-actions button {
+    margin: 0;
+    padding-inline: 10px;
+    border-color: #5b5b68;
+    background: transparent;
+    color: inherit;
+}
+
+.viewer-actions a {
+    color: #c49bfa;
+}
