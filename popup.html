@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynacat 设置</title>
+    <script type="module" src="/src/popup.ts"></script>
+  </head>
+  <body>
+    <h1>Dynacat 新标签页</h1>
+    <form id="server-form">
+      <fieldset id="server-settings" disabled>
+        <label for="server-address">服务器地址</label>
+        <input id="server-address" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://dynacat.example.com" aria-describedby="settings-message" />
+        <p id="settings-message" role="status" hidden></p>
+        <button type="submit">保存</button>
+      </fieldset>
+    </form>
+  </body>
+</html>

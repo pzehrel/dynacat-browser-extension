@@ -5,7 +5,7 @@ import { build } from 'vite'
 import { expect, it } from 'vitest'
 import { version } from '../package.json'
 
-it('packages a local new tab without mandatory site access or page injection', async () => {
+it('packages the new tab and toolbar popup without mandatory site access or page injection', async () => {
   const outDir = await mkdtemp(join(tmpdir(), 'dynacat-build-'))
 
   try {
@@ -15,6 +15,8 @@ it('packages a local new tab without mandatory site access or page injection', a
       manifest_version: 3,
       version,
       chrome_url_overrides: { newtab: 'index.html' },
+      action: { default_popup: 'popup.html' },
+      background: { service_worker: 'settings-worker.js', type: 'module' },
       permissions: ['storage'],
       optional_host_permissions: ['http://*/*', 'https://*/*'],
     })
@@ -24,9 +26,17 @@ it('packages a local new tab without mandatory site access or page injection', a
     const html = await readFile(join(outDir, manifest.chrome_url_overrides.newtab), 'utf8')
     expect(html).toContain('<title>Dynacat</title>')
     expect(html).not.toMatch(/<iframe\b|\bautofocus\b/i)
-    const scripts = [...html.matchAll(/<script\b([^>]*)>([^<]*)<\/script>/g)]
-    expect(scripts).toHaveLength(1)
-    for (const [, attributes, contents] of scripts) {
+    expect(html).not.toMatch(/id="(?:open-settings|connection-settings|server-form)"/)
+
+    const popup = await readFile(join(outDir, manifest.action.default_popup), 'utf8')
+    expect(popup).toContain('<label for="server-address">服务器地址</label>')
+    expect(await readFile(join(outDir, manifest.action.default_icon))).not.toHaveLength(0)
+    expect(await readFile(join(outDir, manifest.background.service_worker), 'utf8')).not.toBe('')
+
+    for (const page of [html, popup]) {
+      const scripts = [...page.matchAll(/<script\b([^>]*)>([^<]*)<\/script>/g)]
+      expect(scripts).toHaveLength(1)
+      const [, attributes, contents] = scripts[0]!
       expect(contents).toBe('')
       const localScript = /\bsrc="(\.\/assets\/[\w.-]+\.js)"/.exec(attributes!)?.[1]
       expect(localScript).toBeDefined()

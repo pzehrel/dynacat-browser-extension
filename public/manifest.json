@@ -2,6 +2,15 @@
   "manifest_version": 3,
   "name": "Dynacat",
   "version": "0.1.0",
+  "action": {
+    "default_title": "Dynacat 设置",
+    "default_icon": "favicon.png",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "settings-worker.js",
+    "type": "module"
+  },
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
