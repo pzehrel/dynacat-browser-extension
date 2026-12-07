@@ -19,13 +19,18 @@ it('packages the new tab and toolbar popup without mandatory site access or page
       background: { service_worker: 'settings-worker.js', type: 'module' },
       permissions: ['storage'],
       optional_host_permissions: ['http://*/*', 'https://*/*'],
+      content_security_policy: { extension_pages: expect.stringContaining('frame-src http: https:') },
     })
     expect(manifest).not.toHaveProperty('host_permissions')
     expect(manifest).not.toHaveProperty('content_scripts')
 
     const html = await readFile(join(outDir, manifest.chrome_url_overrides.newtab), 'utf8')
     expect(html).toContain('<title>Dynacat</title>')
-    expect(html).not.toMatch(/<iframe\b|\bautofocus\b/i)
+    const frames = html.match(/<iframe\b[^>]*>/g) ?? []
+    expect(frames).toHaveLength(1)
+    expect(frames[0]).toContain('id="dynacat-view"')
+    expect(frames[0]).not.toMatch(/\bsrc\s*=/i)
+    expect(html).not.toMatch(/\bautofocus\b/i)
     expect(html).not.toMatch(/id="(?:open-settings|connection-settings|server-form)"/)
 
     const popup = await readFile(join(outDir, manifest.action.default_popup), 'utf8')

@@ -1,62 +1,27 @@
-#extension-controls {
-    color: var(--color-text-highlight);
-    font-size: 1.4rem;
+:root {
+    color-scheme: light dark;
 }
 
-#extension-controls [hidden] {
-    display: none;
-}
-
-.extension-panel {
-    position: fixed;
-    z-index: 15;
-    inset: 50% auto auto 50%;
-    transform: translate(-50%, -50%);
-    width: min(40rem, calc(100% - 3rem));
-    padding: 2.4rem;
-    border: 1px solid var(--color-widget-content-border);
-    border-radius: var(--border-radius);
-    background-color: var(--color-widget-background);
-}
-
-.extension-actions {
-    display: flex;
-    align-items: center;
-    justify-content: end;
-    gap: 1rem;
-    margin-top: 0.6rem;
-}
-
-.extension-actions button {
-    display: inline-grid;
+body {
+    display: grid;
     place-items: center;
-    padding: 0.7rem 1.3rem;
-    color: inherit;
-    font: inherit;
-    border: 1px solid var(--color-widget-content-border);
-    border-radius: var(--border-radius);
-    background-color: var(--color-widget-background-highlight);
-    cursor: pointer;
+    min-height: 100vh;
+    margin: 0;
+    background: Canvas;
+    color: CanvasText;
+    font: 1rem system-ui, sans-serif;
 }
 
-.extension-actions a {
-    color: var(--color-primary);
-}
-
-#extension-controls[data-dashboard-ready] #connection-status {
-    top: auto;
-    left: auto;
-    bottom: 2rem;
-    right: 1.5rem;
-    transform: none;
-}
-
-@media (max-width: 768px) {
-    #extension-controls[data-dashboard-ready] #connection-status {
-        bottom: calc(var(--mobile-navigation-height) + 1rem);
-    }
-}
-
-#dynacat-dashboard {
+#dynacat-view {
+    position: fixed;
+    inset: 0;
+    width: 100%;
     height: 100%;
+    border: 0;
+}
+
+#connection-status {
+    max-width: 24rem;
+    margin-inline: 1.5rem;
+    text-align: center;
 }

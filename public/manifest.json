@@ -17,6 +17,6 @@
   "permissions": ["storage"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' http: https: data:; media-src http: https:; connect-src http: https:"
+    "extension_pages": "script-src 'self'; object-src 'none'; frame-src http: https:; base-uri 'none'; form-action 'none'; style-src 'self'"
   }
 }
