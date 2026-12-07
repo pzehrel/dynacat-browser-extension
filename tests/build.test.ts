@@ -22,15 +22,29 @@ it('packages the new tab and toolbar popup without mandatory site access or page
     })
     expect(manifest).not.toHaveProperty('host_permissions')
     expect(manifest).not.toHaveProperty('content_scripts')
+    expect(Object.keys(manifest.icons)).toEqual(['16', '32', '48', '128'])
+    expect(Object.keys(manifest.action.default_icon)).toEqual(['16', '24', '32'])
+
+    const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex')
+    for (const icons of [manifest.icons, manifest.action.default_icon]) {
+      for (const [size, path] of Object.entries<string>(icons)) {
+        const png = await readFile(join(outDir, path))
+        expect(png.subarray(0, 8)).toEqual(pngSignature)
+        expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([Number(size), Number(size)])
+      }
+    }
 
     const html = await readFile(join(outDir, manifest.chrome_url_overrides.newtab), 'utf8')
     expect(html).toContain('<title>Dynacat</title>')
+    for (const size of [16, 32]) {
+      expect(manifest.action.default_icon[size]).toBe(manifest.icons[size])
+      expect(html).toContain(`<link rel="icon" type="image/png" sizes="${size}x${size}" href="./${manifest.icons[size]}"`)
+    }
     expect(html).not.toMatch(/<iframe\b|\bautofocus\b/i)
     expect(html).not.toMatch(/id="(?:open-settings|connection-settings|server-form)"/)
 
     const popup = await readFile(join(outDir, manifest.action.default_popup), 'utf8')
     expect(popup).toContain('<label for="server-address">服务器地址</label>')
-    expect(await readFile(join(outDir, manifest.action.default_icon))).not.toHaveLength(0)
     expect(await readFile(join(outDir, manifest.background.service_worker), 'utf8')).not.toBe('')
 
     for (const page of [html, popup]) {

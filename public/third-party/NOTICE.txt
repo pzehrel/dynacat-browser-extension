@@ -2,7 +2,7 @@ Dynacat
 Source: https://github.com/Panonim/dynacat/tree/07781b5c9218e545d598ccb1b26560dac6d6bc52
 License: GNU Affero General Public License, version 3 (Dynacat-LICENSE)
 
-The extension includes Dynacat dashboard JavaScript, styles and favicon.
+The extension includes Dynacat dashboard JavaScript and styles.
 Modified on 2026-12-07 for local Chrome extension loading, sanitized HTML,
 credentialed server requests and the extension's widget update lifecycle.
 Source for this extension and its modifications:
