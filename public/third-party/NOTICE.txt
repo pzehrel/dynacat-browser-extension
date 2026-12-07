@@ -1,3 +1,0 @@
-Dynacat favicon
-Source: https://github.com/Panonim/dynacat/blob/07781b5c9218e545d598ccb1b26560dac6d6bc52/internal/dynacat/static/favicon.png
-License: GNU Affero General Public License, version 3 (Dynacat-LICENSE)

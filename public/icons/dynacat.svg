@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Dynacat</title>
+  <defs>
+    <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#B77AF8"/>
+      <stop offset="1" stop-color="#8945E1"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#fur)" d="M16 23C16 17 22 14 27 18L47 34Q49 36 52 36H76Q79 36 81 34L101 18C106 14 112 17 112 23V82C112 99 99 112 82 112H46C29 112 16 99 16 82Z"/>
+  <g fill="#26143D">
+    <rect x="33" y="53" width="25" height="26" rx="6"/>
+    <rect x="70" y="53" width="25" height="12" rx="4"/>
+    <rect x="70" y="70" width="25" height="9" rx="4"/>
+    <path d="M59 87H69Q72 87 70 90L66 94Q64 96 62 94L58 90Q56 87 59 87Z"/>
+  </g>
+</svg>
