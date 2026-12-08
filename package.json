@@ -1,6 +1,6 @@
 {
   "name": "dynacat-browser-extension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.16.1",
@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "vite build",
+    "build:firefox": "vite build --mode firefox",
     "build:watch": "vite build --watch",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "lint": "eslint . --max-warnings 0",

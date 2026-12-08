@@ -1,11 +1,14 @@
 import './popup.css'
+import { extensionOrigin, isFirefox } from './extension'
 import { getMessage, localizePage } from './i18n'
 import { parseServer, storageKey } from './server'
-import { saveServerMessage, serverPermission } from './settings'
+import { saveServer, saveServerMessage, serverPermission } from './settings'
 import type { MessageKey } from './i18n'
 import type { SaveResult } from './settings'
 
 localizePage()
+const firefox = isFirefox()
+document.body.classList.toggle('settings-page', firefox)
 
 const form = document.querySelector<HTMLFormElement>('#server-form')!
 const fields = document.querySelector<HTMLFieldSetElement>('#server-settings')!
@@ -40,7 +43,7 @@ address.addEventListener('input', () => {
 
 copyAddress.addEventListener('click', async () => {
   try {
-    await navigator.clipboard.writeText(`chrome-extension://${chrome.runtime.id}`)
+    await navigator.clipboard.writeText(extensionOrigin())
     showMessage('extensionAddressCopied')
   }
   catch {
@@ -61,7 +64,10 @@ form.addEventListener('submit', async (event) => {
   fields.disabled = true
   showMessage('')
   try {
-    const result: SaveResult = await chrome.runtime.sendMessage({ type: saveServerMessage, address: next.baseURL })
+    // Firefox requires the save gesture in the page requesting permission.
+    const result: SaveResult = firefox
+      ? await saveServer(next)
+      : await chrome.runtime.sendMessage({ type: saveServerMessage, address: next.baseURL })
     if (result === 'saved' || result === 'cleanup-failed') address.value = next.baseURL
     showMessage(saveMessages[result], result !== 'saved')
   }

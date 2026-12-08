@@ -15,12 +15,13 @@ function frame() {
   return document.querySelector<HTMLIFrameElement>('#dynacat-view')!
 }
 
-function mockBrowser(saved: unknown, permission: Promise<boolean>) {
+function mockBrowser(saved: unknown, permission: Promise<boolean>, origin = 'chrome-extension://dynacat-test') {
   const contains = vi.fn().mockReturnValue(permission)
   const onChanged = vi.fn<typeof chrome.storage.onChanged.addListener>()
   const fetch = vi.fn()
   vi.stubGlobal('chrome', {
     i18n: { getMessage: (key: string) => messages[key]?.message ?? '' },
+    runtime: { getURL: (path: string) => `${origin}/${path}` },
     storage: {
       local: { get: vi.fn().mockResolvedValue({ [storageKey]: saved }) },
       onChanged: { addListener: onChanged },
@@ -44,16 +45,21 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-it.each([
-  ['https://dynacat.test', 'https://dynacat.test/', 'https://dynacat.test:443/*'],
-  ['http://192.0.2.1:8080/dashboard', 'http://192.0.2.1:8080/dashboard/', 'http://192.0.2.1:8080/*'],
-  ['http://[::1]:8080/a/b/', 'http://[::1]:8080/a/b/', 'http://[::1]:8080/*'],
-])('displays the original page at %s after access is confirmed', async (saved, target, pattern) => {
+const frameAddresses = [
+  ['https://dynacat.test', 'https://dynacat.test/', 'https://dynacat.test:443/*', 'https://dynacat.test/*'],
+  ['http://192.0.2.1:8080/dashboard', 'http://192.0.2.1:8080/dashboard/', 'http://192.0.2.1:8080/*', 'http://192.0.2.1/*'],
+  ['http://[::1]:8080/a/b/', 'http://[::1]:8080/a/b/', 'http://[::1]:8080/*', 'http://[::1]/*'],
+].flatMap(([saved, target, chromium, firefox]) => [
+  { saved, target, pattern: chromium, origin: 'chrome-extension://dynacat-test' },
+  { saved, target, pattern: firefox, origin: 'moz-extension://26c2bfb8-d127-41b0-9459-ab47a2a08974' },
+])
+
+it.each(frameAddresses)('displays $saved on $origin after access is confirmed', async ({ saved, target, pattern, origin }) => {
   let grant!: (allowed: boolean) => void
   const permission = new Promise<boolean>((resolve) => {
     grant = resolve
   })
-  const browser = mockBrowser(saved, permission)
+  const browser = mockBrowser(saved, permission, origin)
 
   await import('../src/newtab')
   await vi.waitFor(() => expect(browser.contains).toHaveBeenCalledWith({ origins: [pattern] }))

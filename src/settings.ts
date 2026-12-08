@@ -1,3 +1,4 @@
+import { isFirefox } from './extension'
 import { parseServer, storageKey } from './server'
 import type { ServerConfig } from './server'
 
@@ -5,6 +6,11 @@ export const settingsRevisionKey = 'serverSettingsRevision'
 export const saveServerMessage = 'save-server'
 
 export function serverPermission(config: ServerConfig) {
+  if (isFirefox()) {
+    // Firefox's host permission covers all ports on the selected scheme and hostname.
+    const { protocol, hostname } = new URL(config.baseURL)
+    return { origins: [`${protocol}//${hostname}/*`] }
+  }
   return { origins: [config.permissionPattern] }
 }
 
@@ -24,13 +30,17 @@ export async function saveServer(config: ServerConfig): Promise<SaveResult> {
       // Notify open new tabs even when reauthorizing the same address.
       [settingsRevisionKey]: stored[settingsRevisionKey] !== true,
     })
-    if (previous && previous.permissionPattern !== config.permissionPattern) {
-      try {
-        if (!await chrome.permissions.remove(serverPermission(previous))) return 'cleanup-failed'
-      }
-      catch {
+    if (!previous) return 'saved'
+    const previousPermission = serverPermission(previous)
+    if (previousPermission.origins[0] === permission.origins[0]) return 'saved'
+
+    try {
+      if (!await chrome.permissions.remove(previousPermission) && await chrome.permissions.contains(previousPermission)) {
         return 'cleanup-failed'
       }
+    }
+    catch {
+      return 'cleanup-failed'
     }
     return 'saved'
   })
