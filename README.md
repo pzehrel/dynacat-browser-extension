@@ -4,8 +4,8 @@
 
 ## 安装
 
-1. 构建扩展。
-2. 打开 `chrome://extensions`，启用「开发者模式」，选择「加载已解压的扩展程序」，然后选择 `dist/`。
+1. 从 [GitHub Releases](https://github.com/pzehrel/dynacat-browser-extension/releases) 下载并解压 `dynacat-browser-extension.zip`，或按下方步骤构建扩展。
+2. 打开 `chrome://extensions`，启用「开发者模式」，选择「加载已解压的扩展程序」，然后选择解压后包含 `manifest.json` 的目录。自行构建时选择 `dist/`。
 3. 在 Chrome 工具栏的「扩展程序」菜单中打开 Dynacat，点击「复制扩展地址」，将地址加入 Dynacat 的允许嵌入列表。
 4. 填写服务器地址，保留站点的路径前缀，然后保存并授权。
 5. 按 `Ctrl+T` 打开新标签页。可以直接在地址栏输入网址或搜索。

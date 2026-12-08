@@ -1,5 +1,6 @@
 {
   "pageLanguage": { "message": "zh-TW" },
+  "extensionDescription": { "message": "在 Chrome 新分頁顯示你的 Dynacat 儀表板。" },
   "settingsTitle": { "message": "Dynacat 設定" },
   "serverAddress": { "message": "伺服器位址" },
   "save": { "message": "儲存" },
