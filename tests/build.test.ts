@@ -39,10 +39,16 @@ it('packages the new tab and toolbar popup without mandatory site access or page
     expect(manifest).not.toHaveProperty('host_permissions')
     expect(manifest).not.toHaveProperty('content_scripts')
 
+    const descriptionKey = /^__MSG_(\w+)__$/.exec(manifest.description ?? '')?.[1] ?? ''
+    expect(descriptionKey, 'localized manifest description').not.toBe('')
+
     const [defaultKeys, ...translatedKeys] = await Promise.all(['en', 'zh_CN', 'zh_TW'].map(async (locale) => {
       const file = await readFile(join(outDir, '_locales', locale, 'messages.json'), 'utf8')
       const messages = JSON.parse(file) as Record<string, { message: string }>
       expect(messages.pageLanguage?.message).toBe(locale.replace('_', '-'))
+      const description = messages[descriptionKey]?.message ?? ''
+      expect(description.trim().length, `${locale} extension description`).toBeGreaterThan(0)
+      expect(description.length, `${locale} extension description`).toBeLessThanOrEqual(132)
       for (const [key, { message }] of Object.entries(messages)) {
         expect(message.trim(), `${locale} ${key}`).not.toBe('')
       }

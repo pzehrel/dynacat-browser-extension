@@ -1,5 +1,6 @@
 {
   "pageLanguage": { "message": "en" },
+  "extensionDescription": { "message": "Show your Dynacat dashboard in Chrome's new tab." },
   "settingsTitle": { "message": "Dynacat Settings" },
   "serverAddress": { "message": "Server address" },
   "save": { "message": "Save" },
