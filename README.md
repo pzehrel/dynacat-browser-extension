@@ -7,7 +7,7 @@
 ### Chrome、Edge、Brave、Vivaldi（Chromium）
 
 1. 从 [GitHub Releases](https://github.com/pzehrel/dynacat-browser-extension/releases) 下载并解压 `dynacat-browser-extension-chromium.zip`，或按下方步骤构建扩展。`v0.1.0` 的包名是 `dynacat-browser-extension.zip`。
-2. 打开对应的扩展管理地址，启用「开发者模式」，选择「加载已解压的扩展程序」，然后选择包含 `manifest.json` 的目录。自行构建时选择 `dist/`。
+2. 打开对应的扩展管理地址，启用「开发者模式」，选择「加载已解压的扩展程序」，然后选择包含 `manifest.json` 的目录。自行构建时选择 `dist/chromium/`。
 
    | 浏览器 | 扩展管理地址 |
    | --- | --- |
@@ -21,7 +21,7 @@
 ### Firefox（Gecko）
 
 1. 使用桌面 Firefox 128 或以上版本。从 [GitHub Releases](https://github.com/pzehrel/dynacat-browser-extension/releases) 获取 `dynacat-browser-extension-gecko.zip`，或运行 `pnpm build:firefox` 自行构建。
-2. 打开 `about:debugging#/runtime/this-firefox`，点击「临时载入附加组件」，选择 ZIP 文件。自行构建时选择 `dist-firefox/manifest.json`。
+2. 打开 `about:debugging#/runtime/this-firefox`，点击「临时载入附加组件」，选择 ZIP 文件。自行构建时选择 `dist/gecko/manifest.json`。
 3. 打开新标签页。如果 Firefox 提示新标签页已更改，选择「保留更改」。从工具栏点击 Dynacat 会打开设置标签页。
 
 重启 Firefox 后需要重新临时载入。正式版 Firefox 的永久安装需要 [Mozilla 签名](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)的 XPI。
@@ -57,7 +57,7 @@ pnpm build
 pnpm build:firefox
 ```
 
-`pnpm check` 运行 ESLint、TypeScript 检查和 Vitest。`pnpm build` 输出到 `dist/`，`pnpm build:firefox` 输出到 `dist-firefox/`。
+`pnpm check` 运行 ESLint、TypeScript 检查和 Vitest。`pnpm build` 输出到 `dist/chromium/`，`pnpm build:firefox` 输出到 `dist/gecko/`。
 
 - `pnpm lint:fix` 自动修复支持修复的风格问题。
 - `pnpm test:watch` 监听变更并重新运行测试。
