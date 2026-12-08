@@ -1,64 +1,57 @@
-# Dynacat 浏览器扩展
+# Dynacat browser extension
 
-在桌面浏览器的新标签页直接显示 Dynacat 网页。页面内容、布局和操作由 Dynacat 提供。
+[简体中文](README.zh.md)
 
-## 安装
+This extension displays your self-hosted [Dynacat](https://github.com/Panonim/dynacat) dashboard in new tabs on desktop browsers. You can still enter a URL or search in the address bar.
 
-### Chrome、Edge、Brave、Vivaldi（Chromium）
+## Install the extension
 
-1. 从 [GitHub Releases](https://github.com/pzehrel/dynacat-browser-extension/releases) 下载并解压 `dynacat-browser-extension-chromium.zip`，或按下方步骤构建扩展。`v0.1.0` 的包名是 `dynacat-browser-extension.zip`。
-2. 打开对应的扩展管理地址，启用「开发者模式」，选择「加载已解压的扩展程序」，然后选择包含 `manifest.json` 的目录。自行构建时选择 `dist/`。
+1. Download the package for your browser from [GitHub Releases](https://github.com/pzehrel/dynacat-browser-extension/releases).
 
-   | 浏览器 | 扩展管理地址 |
-   | --- | --- |
-   | Chrome | `chrome://extensions` |
-   | Edge | `edge://extensions` |
-   | Brave | `brave://extensions` |
-   | Vivaldi | `vivaldi://extensions` |
+   | Browser | Package | Extension management page |
+   | --- | --- | --- |
+   | Chrome | Chromium | `chrome://extensions` |
+   | Edge | Chromium | `edge://extensions` |
+   | Brave | Chromium | `brave://extensions` |
+   | Vivaldi | Chromium | `vivaldi://extensions` |
+   | Firefox 128 or later | Gecko | `about:debugging#/runtime/this-firefox` |
 
-3. 在 Vivaldi 中打开「设置 → 标签页 → 新标签页」，勾选「由扩展控制」（Controlled by Extension）。
+2. Open the extension management page for your browser.
+3. Load the extension.
 
-### Firefox（Gecko）
+   - In Chrome, Edge, Brave, or Vivaldi, extract the ZIP file. Enable **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
 
-1. 使用桌面 Firefox 128 或以上版本。从 [GitHub Releases](https://github.com/pzehrel/dynacat-browser-extension/releases) 获取 `dynacat-browser-extension-gecko.zip`，或运行 `pnpm build:firefox` 自行构建。
-2. 打开 `about:debugging#/runtime/this-firefox`，点击「临时载入附加组件」，选择 ZIP 文件。自行构建时选择 `dist-firefox/manifest.json`。
-3. 打开新标签页。如果 Firefox 提示新标签页已更改，选择「保留更改」。从工具栏点击 Dynacat 会打开设置标签页。
+     In Vivaldi, open **Tabs** in Settings and turn on **Controlled by Extension** under **New Tab Page**. [Vivaldi Help](https://help.vivaldi.com/desktop/appearance-customization/extensions/#third-party)
 
-重启 Firefox 后需要重新临时载入。正式版 Firefox 的永久安装需要 [Mozilla 签名](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)的 XPI。
+   - In Firefox, click **Load Temporary Add-on** and select the ZIP file. [Firefox temporary installation](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)
 
-### 连接 Dynacat
+     Load the extension again after restarting Firefox. Permanent installation in the release version of Firefox requires a Mozilla-signed `.xpi` file. [Mozilla signing documentation](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)
 
-1. 从浏览器工具栏打开 Dynacat，点击「复制扩展地址」，将地址加入 Dynacat 的允许嵌入列表。
-2. 填写服务器地址，保留站点的端口和路径前缀，然后保存并授权。
-3. 按 `Ctrl+T` 或 macOS 上的 `⌘+T` 打开新标签页。可以直接在地址栏输入网址或搜索。
+## Connect to Dynacat
 
-把复制的地址加到 Dynacat 配置已有的 `server` 项中，并让服务器重新加载配置。
+Check that you can open the dashboard in your browser. You or your server administrator will need to edit the Dynacat configuration. [Dynacat installation guide](https://github.com/Panonim/dynacat#installation)
 
-```yaml
-server:
-  allowed-embed-hosts:
-    - chrome-extension://你的扩展ID
-```
+1. Open Dynacat from the browser toolbar's extensions menu and click **Copy extension address**. In Firefox, the settings open in a separate tab.
+2. Replace the address after `-` in the example with the full address you copied. Add the entry to `server.allowed-embed-hosts` in `dynacat.yml` and keep any existing entries. Save the file and reload the Dynacat configuration. Firefox extension addresses start with `moz-extension://`.
 
-Firefox 复制的地址以 `moz-extension://` 开头。请粘贴完整地址。Firefox 的授权覆盖该协议和主机的所有端口，页面仍从填写的端口加载。
+   ```yaml
+   server:
+     allowed-embed-hosts:
+       - chrome-extension://<your extension ID>
+   ```
 
-如果登录页无法嵌入，先在浏览器打开已配置的服务器地址并登录，再刷新新标签页。
+3. Enter the **Server address** in Dynacat Settings, for example `https://dashboard.example.com:8443/dynacat`. Include `http://` or `https://` and keep the port and path prefix if your server uses them. Click **Save** and grant access when prompted.
 
-Dynacat 网页随服务器更新，刷新新标签页即可查看。
+   Firefox grants access to all ports for the scheme and hostname you entered. The new tab loads the full address you entered.
 
-## 构建和检查
+4. Open a new tab with `Ctrl+T`, or `⌘+T` on macOS. Keep the change if prompted.
 
-使用 Node.js 22.13+ 或 24.x，以及 pnpm 12.16.1。GitHub Actions 使用 Node.js 24。
+## Troubleshooting
 
-```sh
-pnpm install --frozen-lockfile
-pnpm check
-pnpm build
-pnpm build:firefox
-```
+- **The new tab is blank.** Open the server address directly in your browser. If the dashboard opens, check that `server.allowed-embed-hosts` contains the full extension address you copied.
+- **The sign-in page fails to load.** Open the server address directly and sign in. Then refresh the new tab.
+- **The new tab says access is required.** Open Dynacat Settings, save the server address again, and grant access.
 
-`pnpm check` 运行 ESLint、TypeScript 检查和 Vitest。`pnpm build` 输出到 `dist/`，`pnpm build:firefox` 输出到 `dist-firefox/`。
+## License
 
-- `pnpm lint:fix` 自动修复支持修复的风格问题。
-- `pnpm test:watch` 监听变更并重新运行测试。
-- `pnpm build:watch` 监听变更并重新构建。
+This extension is licensed under the [MIT License](https://opensource.org/license/mit).
