@@ -1,0 +1,21 @@
+{
+  "pageLanguage": { "message": "zh-TW" },
+  "settingsTitle": { "message": "Dynacat 設定" },
+  "serverAddress": { "message": "伺服器位址" },
+  "save": { "message": "儲存" },
+  "embedHelp": { "message": "將擴充功能位址加入 Dynacat 的允許嵌入清單。" },
+  "copyExtensionAddress": { "message": "複製擴充功能位址" },
+  "instructions": { "message": "使用說明" },
+  "retry": { "message": "重試" },
+  "invalidServerAddress": { "message": "請輸入有效的 HTTP 或 HTTPS 位址。" },
+  "serverSaved": { "message": "已儲存。" },
+  "serverPermissionDenied": { "message": "未授予存取權限。" },
+  "serverPermissionRevoked": { "message": "存取權限已撤銷，請重新儲存。" },
+  "oldServerPermissionCleanupFailed": { "message": "位址已儲存，無法撤銷舊伺服器的存取權限。" },
+  "serverSaveFailed": { "message": "無法儲存伺服器位址。" },
+  "extensionAddressCopied": { "message": "已複製擴充功能位址。" },
+  "extensionAddressCopyFailed": { "message": "無法複製擴充功能位址。" },
+  "serverLoadFailed": { "message": "無法讀取伺服器設定。" },
+  "serverSetupRequired": { "message": "在工具列開啟 Dynacat，填寫伺服器位址。" },
+  "serverPermissionRequired": { "message": "在工具列開啟 Dynacat，重新儲存位址並授權。" }
+}

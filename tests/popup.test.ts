@@ -16,6 +16,7 @@ beforeAll(() => document.head.append(style))
 afterAll(() => style.remove())
 beforeEach(() => {
   vi.resetModules()
+  document.documentElement.lang = ''
   document.body.innerHTML = body
 })
 afterEach(() => vi.unstubAllGlobals())
@@ -41,10 +42,20 @@ it.each(states)('keeps light backgrounds when configured=$configured and $state'
   }
 })
 
-it.each([undefined, 'invalid', 'https://dynacat.example.com', 'http://[2001:db8::1]:8080/dynacat'])(
-  'links to the extension README before and after saving when the stored address is %s',
-  async (saved) => {
+const languages = [
+  { locale: 'en', title: 'Dynacat Settings', confirmation: 'Saved.' },
+  { locale: 'zh_CN', title: 'Dynacat 设置', confirmation: '已保存。' },
+  { locale: 'zh_TW', title: 'Dynacat 設定', confirmation: '已儲存。' },
+]
+const savedAddresses = [undefined, 'invalid', 'https://dynacat.example.com', 'http://[2001:db8::1]:8080/dynacat']
+const saveCases = languages.flatMap(language => savedAddresses.map(saved => ({ ...language, saved })))
+
+it.each(saveCases)(
+  'localizes the $locale settings and keeps the instructions link when the stored address is $saved',
+  async ({ locale, title, confirmation, saved }) => {
+    const messages = JSON.parse(await readFile(`public/_locales/${locale}/messages.json`, 'utf8')) as Record<string, { message: string }>
     vi.stubGlobal('chrome', {
+      i18n: { getMessage: (key: string) => messages[key]?.message ?? '' },
       storage: { local: { get: vi.fn().mockResolvedValue({ [storageKey]: saved }) } },
       permissions: { contains: vi.fn().mockResolvedValue(true) },
       runtime: { sendMessage: vi.fn().mockResolvedValue('saved') },
@@ -60,6 +71,8 @@ it.each([undefined, 'invalid', 'https://dynacat.example.com', 'http://[2001:db8:
     await import('../src/popup')
     const fields = document.querySelector<HTMLFieldSetElement>('#server-settings')!
     await vi.waitFor(() => expect(fields.disabled).toBe(false))
+    expect(document.querySelector('h1')?.textContent).toBe(title)
+    expect(document.documentElement.lang).toBe(locale.replace('_', '-'))
     expect(link).toMatchObject(readmeLink)
     expect(initialLink).toEqual(readmeLink)
 
@@ -67,7 +80,7 @@ it.each([undefined, 'invalid', 'https://dynacat.example.com', 'http://[2001:db8:
     address.value = 'https://other.example.com/dynacat'
     document.querySelector<HTMLButtonElement>('button[type="submit"]')!.click()
     await vi.waitFor(() => {
-      expect(document.querySelector('[role="status"]')?.textContent).toBe('已保存。')
+      expect(document.querySelector('[role="status"]')?.textContent).toBe(confirmation)
     })
     expect(link).toMatchObject(readmeLink)
   },

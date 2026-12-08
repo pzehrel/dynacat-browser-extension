@@ -1,7 +1,11 @@
 import './newtab.css'
+import { getMessage, localizePage } from './i18n'
 import { pageURL, parseServer, storageKey } from './server'
 import { serverPermission, settingsRevisionKey } from './settings'
+import type { MessageKey } from './i18n'
 import type { ServerConfig } from './server'
+
+localizePage()
 
 const view = document.querySelector<HTMLIFrameElement>('#dynacat-view')!
 const status = document.querySelector<HTMLElement>('#connection-status')!
@@ -17,8 +21,8 @@ function reload() {
   window.location.reload()
 }
 
-function showStatus(message: string, canRetry = false) {
-  statusMessage.textContent = message
+function showStatus(key: MessageKey, canRetry = false) {
+  statusMessage.textContent = getMessage(key)
   retry.hidden = !canRetry
   status.hidden = false
 }
@@ -37,12 +41,12 @@ async function start() {
   const saved = (await chrome.storage.local.get(storageKey))[storageKey]
   server = parseServer(saved)
   if (!server) {
-    showStatus('在工具栏打开 Dynacat，填写服务器地址。')
+    showStatus('serverSetupRequired')
     return
   }
 
   if (!await chrome.permissions.contains(serverPermission(server))) {
-    showStatus('在工具栏打开 Dynacat，重新保存地址并授权。')
+    showStatus('serverPermissionRequired')
     return
   }
   if (reloading) return
@@ -51,4 +55,4 @@ async function start() {
   view.hidden = false
 }
 
-void start().catch(() => showStatus('无法读取服务器设置。', true))
+void start().catch(() => showStatus('serverLoadFailed', true))
