@@ -1,0 +1,21 @@
+{
+  "pageLanguage": { "message": "zh-CN" },
+  "settingsTitle": { "message": "Dynacat 设置" },
+  "serverAddress": { "message": "服务器地址" },
+  "save": { "message": "保存" },
+  "embedHelp": { "message": "将扩展地址加入 Dynacat 的允许嵌入列表。" },
+  "copyExtensionAddress": { "message": "复制扩展地址" },
+  "instructions": { "message": "使用说明" },
+  "retry": { "message": "重试" },
+  "invalidServerAddress": { "message": "请输入有效的 HTTP 或 HTTPS 地址。" },
+  "serverSaved": { "message": "已保存。" },
+  "serverPermissionDenied": { "message": "未授予访问权限。" },
+  "serverPermissionRevoked": { "message": "访问权限已撤销，请重新保存。" },
+  "oldServerPermissionCleanupFailed": { "message": "地址已保存，无法撤销旧服务器的访问权限。" },
+  "serverSaveFailed": { "message": "无法保存服务器地址。" },
+  "extensionAddressCopied": { "message": "已复制扩展地址。" },
+  "extensionAddressCopyFailed": { "message": "无法复制扩展地址。" },
+  "serverLoadFailed": { "message": "无法读取服务器设置。" },
+  "serverSetupRequired": { "message": "在工具栏打开 Dynacat，填写服务器地址。" },
+  "serverPermissionRequired": { "message": "在工具栏打开 Dynacat，重新保存地址并授权。" }
+}

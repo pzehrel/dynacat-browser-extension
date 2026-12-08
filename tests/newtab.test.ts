@@ -5,7 +5,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { storageKey } from '../src/server'
 import { settingsRevisionKey } from '../src/settings'
 
-const html = await readFile('index.html', 'utf8')
+const [html, catalog] = await Promise.all([
+  readFile('index.html', 'utf8'),
+  readFile('public/_locales/en/messages.json', 'utf8'),
+])
+const messages = JSON.parse(catalog) as Record<string, { message: string }>
 
 function frame() {
   return document.querySelector<HTMLIFrameElement>('#dynacat-view')!
@@ -16,6 +20,7 @@ function mockBrowser(saved: unknown, permission: Promise<boolean>) {
   const onChanged = vi.fn<typeof chrome.storage.onChanged.addListener>()
   const fetch = vi.fn()
   vi.stubGlobal('chrome', {
+    i18n: { getMessage: (key: string) => messages[key]?.message ?? '' },
     storage: {
       local: { get: vi.fn().mockResolvedValue({ [storageKey]: saved }) },
       onChanged: { addListener: onChanged },
@@ -61,11 +66,16 @@ it.each([
   expect(browser.fetch).not.toHaveBeenCalled()
 })
 
-it.each([undefined, 'file:///tmp/dashboard', 'https://dynacat.test'])('leaves the viewer closed for an unapproved address %s', async (saved) => {
+it.each([
+  [undefined, 'serverSetupRequired'],
+  ['file:///tmp/dashboard', 'serverSetupRequired'],
+  ['https://dynacat.test', 'serverPermissionRequired'],
+])('leaves the viewer closed and shows a localized status for %s', async (saved, key) => {
   const browser = mockBrowser(saved, Promise.resolve(false))
 
   await import('../src/newtab')
   await vi.waitFor(() => expect(document.querySelector<HTMLElement>('#connection-status')?.hidden).toBe(false))
+  expect(document.querySelector('#status-message')?.textContent).toBe(messages[key]!.message)
   expect(frame().hasAttribute('src')).toBe(false)
   expect(frame().hidden).toBe(true)
   expect(browser.fetch).not.toHaveBeenCalled()

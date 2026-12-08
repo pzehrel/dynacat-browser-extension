@@ -1,0 +1,21 @@
+{
+  "pageLanguage": { "message": "en" },
+  "settingsTitle": { "message": "Dynacat Settings" },
+  "serverAddress": { "message": "Server address" },
+  "save": { "message": "Save" },
+  "embedHelp": { "message": "Add the extension address to Dynacat’s allowed embed hosts." },
+  "copyExtensionAddress": { "message": "Copy extension address" },
+  "instructions": { "message": "Instructions" },
+  "retry": { "message": "Retry" },
+  "invalidServerAddress": { "message": "Enter a valid HTTP or HTTPS address." },
+  "serverSaved": { "message": "Saved." },
+  "serverPermissionDenied": { "message": "Access was not granted." },
+  "serverPermissionRevoked": { "message": "Access was revoked. Save the address again." },
+  "oldServerPermissionCleanupFailed": { "message": "Address saved. Access to the previous server could not be revoked." },
+  "serverSaveFailed": { "message": "Could not save the server address." },
+  "extensionAddressCopied": { "message": "Extension address copied." },
+  "extensionAddressCopyFailed": { "message": "Could not copy the extension address." },
+  "serverLoadFailed": { "message": "Could not load server settings." },
+  "serverSetupRequired": { "message": "Open Dynacat from the toolbar and enter the server address." },
+  "serverPermissionRequired": { "message": "Open Dynacat from the toolbar, save the address again, and grant access." }
+}

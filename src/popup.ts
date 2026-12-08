@@ -1,7 +1,11 @@
 import './popup.css'
+import { getMessage, localizePage } from './i18n'
 import { parseServer, storageKey } from './server'
 import { saveServerMessage, serverPermission } from './settings'
+import type { MessageKey } from './i18n'
 import type { SaveResult } from './settings'
+
+localizePage()
 
 const form = document.querySelector<HTMLFormElement>('#server-form')!
 const fields = document.querySelector<HTMLFieldSetElement>('#server-settings')!
@@ -9,17 +13,16 @@ const address = document.querySelector<HTMLInputElement>('#server-address')!
 const message = document.querySelector<HTMLParagraphElement>('#settings-message')!
 const copyAddress = document.querySelector<HTMLButtonElement>('#copy-address')!
 
-const invalidAddress = '请输入有效的 HTTP 或 HTTPS 地址。'
-const permissionRevoked = '访问权限已撤销，请重新保存。'
-const saveMessage: Record<SaveResult, string> = {
-  'saved': '已保存。',
-  'denied': '未授予访问权限。',
-  'revoked': permissionRevoked,
-  'cleanup-failed': '地址已保存，无法撤销旧服务器的访问权限。',
-  'failed': '无法保存服务器地址。',
+const saveMessages: Record<SaveResult, MessageKey> = {
+  'saved': 'serverSaved',
+  'denied': 'serverPermissionDenied',
+  'revoked': 'serverPermissionRevoked',
+  'cleanup-failed': 'oldServerPermissionCleanupFailed',
+  'failed': 'serverSaveFailed',
 }
 
-function showMessage(text: string, error = false) {
+function showMessage(key: MessageKey | '', error = false) {
+  const text = key ? getMessage(key) : ''
   message.textContent = text
   message.hidden = !text
   message.toggleAttribute('data-error', error)
@@ -27,7 +30,7 @@ function showMessage(text: string, error = false) {
 
 function showInvalidAddress() {
   address.setAttribute('aria-invalid', 'true')
-  showMessage(invalidAddress, true)
+  showMessage('invalidServerAddress', true)
 }
 
 address.addEventListener('input', () => {
@@ -38,10 +41,10 @@ address.addEventListener('input', () => {
 copyAddress.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(`chrome-extension://${chrome.runtime.id}`)
-    showMessage('已复制扩展地址。')
+    showMessage('extensionAddressCopied')
   }
   catch {
-    showMessage('无法复制扩展地址。', true)
+    showMessage('extensionAddressCopyFailed', true)
   }
 })
 
@@ -60,10 +63,10 @@ form.addEventListener('submit', async (event) => {
   try {
     const result: SaveResult = await chrome.runtime.sendMessage({ type: saveServerMessage, address: next.baseURL })
     if (result === 'saved' || result === 'cleanup-failed') address.value = next.baseURL
-    showMessage(saveMessage[result], result !== 'saved')
+    showMessage(saveMessages[result], result !== 'saved')
   }
   catch {
-    showMessage(saveMessage.failed, true)
+    showMessage(saveMessages.failed, true)
   }
   finally {
     fields.disabled = false
@@ -76,7 +79,7 @@ async function loadSettings() {
     const server = parseServer(saved)
     if (server) {
       address.value = server.baseURL
-      if (!await chrome.permissions.contains(serverPermission(server))) showMessage(permissionRevoked, true)
+      if (!await chrome.permissions.contains(serverPermission(server))) showMessage(saveMessages.revoked, true)
     }
     else if (typeof saved === 'string') {
       address.value = saved
@@ -84,7 +87,7 @@ async function loadSettings() {
     }
   }
   catch {
-    showMessage('无法读取服务器地址。', true)
+    showMessage('serverLoadFailed', true)
   }
   finally {
     fields.disabled = false

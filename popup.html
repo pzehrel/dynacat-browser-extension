@@ -1,31 +1,31 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dynacat 设置</title>
+    <title data-i18n="settingsTitle">Dynacat</title>
     <script type="module" src="/src/popup.ts"></script>
   </head>
   <body>
     <header class="popup-header">
       <img src="/icons/dynacat-48.png" width="36" height="36" alt="" />
-      <h1>Dynacat 设置</h1>
+      <h1 data-i18n="settingsTitle"></h1>
     </header>
     <form id="server-form">
       <fieldset id="server-settings" disabled>
-        <label for="server-address">服务器地址</label>
+        <label for="server-address" data-i18n="serverAddress"></label>
         <div class="server-actions">
           <input id="server-address" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://dynacat.example.com" aria-describedby="settings-message" />
-          <button type="submit">保存</button>
+          <button type="submit" data-i18n="save"></button>
         </div>
         <p id="settings-message" role="status" hidden></p>
       </fieldset>
     </form>
     <div class="embed-settings">
-      <p id="embed-help">将扩展地址加入 Dynacat 的允许嵌入列表。</p>
+      <p id="embed-help" data-i18n="embedHelp"></p>
       <div class="viewer-actions">
-        <button id="copy-address" type="button" aria-describedby="embed-help">复制扩展地址</button>
-        <a href="https://github.com/pzehrel/dynacat-browser-extension/blob/main/README.md" target="_blank" rel="noopener noreferrer">使用说明 <span aria-hidden="true">↗</span></a>
+        <button id="copy-address" type="button" aria-describedby="embed-help" data-i18n="copyExtensionAddress"></button>
+        <a href="https://github.com/pzehrel/dynacat-browser-extension/blob/main/README.md" target="_blank" rel="noopener noreferrer"><span data-i18n="instructions"></span><span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </body>

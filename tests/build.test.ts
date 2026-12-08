@@ -13,6 +13,7 @@ it('packages the new tab and toolbar popup without mandatory site access or page
     const manifest = JSON.parse(await readFile(join(outDir, 'manifest.json'), 'utf8'))
     expect(manifest).toMatchObject({
       manifest_version: 3,
+      default_locale: 'en',
       version,
       icons: {
         16: expect.any(String),
@@ -22,6 +23,7 @@ it('packages the new tab and toolbar popup without mandatory site access or page
       },
       chrome_url_overrides: { newtab: 'index.html' },
       action: {
+        default_title: '__MSG_settingsTitle__',
         default_icon: {
           16: expect.any(String),
           24: expect.any(String),
@@ -36,6 +38,18 @@ it('packages the new tab and toolbar popup without mandatory site access or page
     })
     expect(manifest).not.toHaveProperty('host_permissions')
     expect(manifest).not.toHaveProperty('content_scripts')
+
+    const [defaultKeys, ...translatedKeys] = await Promise.all(['en', 'zh_CN', 'zh_TW'].map(async (locale) => {
+      const file = await readFile(join(outDir, '_locales', locale, 'messages.json'), 'utf8')
+      const messages = JSON.parse(file) as Record<string, { message: string }>
+      expect(messages.pageLanguage?.message).toBe(locale.replace('_', '-'))
+      for (const [key, { message }] of Object.entries(messages)) {
+        expect(message.trim(), `${locale} ${key}`).not.toBe('')
+      }
+      return Object.keys(messages).sort()
+    }))
+    expect(defaultKeys).toContain('settingsTitle')
+    for (const keys of translatedKeys) expect(keys).toEqual(defaultKeys)
 
     const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex')
     for (const icons of [manifest.icons, manifest.action.default_icon]) {
@@ -60,10 +74,14 @@ it('packages the new tab and toolbar popup without mandatory site access or page
     expect(html).not.toMatch(/id="(?:open-settings|connection-settings|server-form)"/)
 
     const popup = await readFile(join(outDir, manifest.action.default_popup), 'utf8')
-    expect(popup).toContain('<label for="server-address">服务器地址</label>')
+    expect(popup).toContain('<label for="server-address" data-i18n="serverAddress">')
     expect(await readFile(join(outDir, manifest.background.service_worker), 'utf8')).not.toBe('')
 
     for (const page of [html, popup]) {
+      const messageKeys = [...page.matchAll(/\bdata-i18n="([^"]+)"/g)].map(([, key]) => key)
+      expect(messageKeys.length).toBeGreaterThan(0)
+      for (const key of messageKeys) expect(defaultKeys).toContain(key)
+
       const scripts = [...page.matchAll(/<script\b([^>]*)>([^<]*)<\/script>/g)]
       expect(scripts).toHaveLength(1)
       const [, attributes, contents] = scripts[0]!

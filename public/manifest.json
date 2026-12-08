@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "Dynacat",
   "version": "0.1.0",
+  "default_locale": "en",
   "icons": {
     "16": "icons/dynacat-16.png",
     "32": "icons/dynacat-32.png",
@@ -9,7 +10,7 @@
     "128": "icons/dynacat-128.png"
   },
   "action": {
-    "default_title": "Dynacat 设置",
+    "default_title": "__MSG_settingsTitle__",
     "default_icon": {
       "16": "icons/dynacat-16.png",
       "24": "icons/dynacat-24.png",
