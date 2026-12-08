@@ -1,5 +1,5 @@
 import './popup.css'
-import { pageURL, parseServer, storageKey } from './server'
+import { parseServer, storageKey } from './server'
 import { saveServerMessage, serverPermission } from './settings'
 import type { SaveResult } from './settings'
 
@@ -8,7 +8,6 @@ const fields = document.querySelector<HTMLFieldSetElement>('#server-settings')!
 const address = document.querySelector<HTMLInputElement>('#server-address')!
 const message = document.querySelector<HTMLParagraphElement>('#settings-message')!
 const copyAddress = document.querySelector<HTMLButtonElement>('#copy-address')!
-const openServer = document.querySelector<HTMLAnchorElement>('#open-server')!
 
 const invalidAddress = '请输入有效的 HTTP 或 HTTPS 地址。'
 const permissionRevoked = '访问权限已撤销，请重新保存。'
@@ -60,11 +59,7 @@ form.addEventListener('submit', async (event) => {
   showMessage('')
   try {
     const result: SaveResult = await chrome.runtime.sendMessage({ type: saveServerMessage, address: next.baseURL })
-    if (result === 'saved' || result === 'cleanup-failed') {
-      address.value = next.baseURL
-      openServer.href = pageURL(next).href
-      openServer.hidden = false
-    }
+    if (result === 'saved' || result === 'cleanup-failed') address.value = next.baseURL
     showMessage(saveMessage[result], result !== 'saved')
   }
   catch {
@@ -81,8 +76,6 @@ async function loadSettings() {
     const server = parseServer(saved)
     if (server) {
       address.value = server.baseURL
-      openServer.href = pageURL(server).href
-      openServer.hidden = false
       if (!await chrome.permissions.contains(serverPermission(server))) showMessage(permissionRevoked, true)
     }
     else if (typeof saved === 'string') {
