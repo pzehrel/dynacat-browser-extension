@@ -29,8 +29,8 @@ jobs:
       - run: pnpm build:firefox
       - name: Package extensions
         run: |
-          (cd dist && test -f manifest.json && python3 -m zipfile -c "../$CHROMIUM_ZIP" .)
-          (cd dist-firefox && test -f manifest.json && python3 -m zipfile -c "../$GECKO_ZIP" .)
+          (cd dist/chromium && test -f manifest.json && python3 -m zipfile -c "../../$CHROMIUM_ZIP" .)
+          (cd dist/gecko && test -f manifest.json && python3 -m zipfile -c "../../$GECKO_ZIP" .)
       - name: Upload Chromium build artifact
         uses: actions/upload-artifact@v7.0.2
         with:

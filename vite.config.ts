@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
       },
     }],
     build: {
-      outDir: firefox ? 'dist-firefox' : 'dist',
+      outDir: `dist/${firefox ? 'gecko' : 'chromium'}`,
       target: firefox ? 'firefox128' : 'chrome116',
       modulePreload: { polyfill: false },
       rolldownOptions: {
