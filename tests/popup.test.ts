@@ -58,7 +58,10 @@ it.each(saveCases)(
       i18n: { getMessage: (key: string) => messages[key]?.message ?? '' },
       storage: { local: { get: vi.fn().mockResolvedValue({ [storageKey]: saved }) } },
       permissions: { contains: vi.fn().mockResolvedValue(true) },
-      runtime: { sendMessage: vi.fn().mockResolvedValue('saved') },
+      runtime: {
+        getURL: (path: string) => `chrome-extension://dynacat-test/${path}`,
+        sendMessage: vi.fn().mockResolvedValue('saved'),
+      },
     })
 
     const link = document.querySelector<HTMLAnchorElement>('.viewer-actions a')!
@@ -85,3 +88,71 @@ it.each(saveCases)(
     expect(link).toMatchObject(readmeLink)
   },
 )
+
+const firefoxAddresses = ['https://dash.example', 'http://dash.example:8080/dash', 'http://[::1]:8443/other/dash']
+const firefoxSaves = firefoxAddresses.flatMap(server => [false, true].map(allow => ({ server, allow })))
+const english = JSON.parse(await readFile('public/_locales/en/messages.json', 'utf8')) as Record<string, { message: string }>
+
+it.each(firefoxSaves)('requests Firefox host access from the save gesture for $server with allow=$allow', async ({ server, allow }) => {
+  let gesture = false
+  const stored: Record<string, unknown> = { [storageKey]: 'https://old.example' }
+  const { protocol, hostname } = new URL(server)
+  const pattern = `${protocol}//${hostname}/*`
+  const grants = new Set(['https://old.example/*'])
+  vi.stubGlobal('chrome', {
+    i18n: { getMessage: (key: string) => english[key]?.message ?? '' },
+    storage: {
+      local: {
+        get: async () => ({ ...stored }),
+        set: async (changes: Record<string, unknown>) => { Object.assign(stored, changes) },
+      },
+    },
+    permissions: {
+      request: async ({ origins: [origin] }: { origins: string[] }) => {
+        if (!gesture) throw new Error('User gesture required')
+        if (allow && origin) grants.add(origin)
+        return allow
+      },
+      contains: async ({ origins }: { origins: string[] }) => origins.every(origin => grants.has(origin)),
+      remove: async ({ origins }: { origins: string[] }) => origins.every(origin => grants.delete(origin)),
+    },
+    runtime: {
+      getURL: (path: string) => `moz-extension://26c2bfb8-d127-41b0-9459-ab47a2a08974/${path}`,
+      sendMessage: async () => 'failed',
+    },
+  })
+  vi.stubGlobal('navigator', { locks: { request: (_: string, save: () => unknown) => save() } })
+
+  await import('../src/popup')
+  await vi.waitFor(() => expect(document.querySelector<HTMLFieldSetElement>('fieldset')!.disabled).toBe(false))
+  document.querySelector<HTMLInputElement>('#server-address')!.value = server
+  gesture = true
+  document.querySelector<HTMLButtonElement>('button[type="submit"]')!.click()
+  gesture = false
+
+  await vi.waitFor(() => expect(document.querySelector('[role="status"]')?.textContent).toBe(allow ? 'Saved.' : 'Access was not granted.'))
+  expect(stored[storageKey]).toBe(allow ? server : 'https://old.example')
+  expect([...grants]).toEqual([allow ? pattern : 'https://old.example/*'])
+})
+
+it.each([
+  'chrome-extension://dynacat-test',
+  'moz-extension://26c2bfb8-d127-41b0-9459-ab47a2a08974',
+  'moz-extension://81add07a-def5-4e9b-b4e3-f3265192cba1',
+])('copies the address of this extension instance on %s', async (origin) => {
+  let clipboard = ''
+  vi.stubGlobal('navigator', {
+    clipboard: {
+      writeText: async (value: string) => { clipboard = value },
+    },
+  })
+  vi.stubGlobal('chrome', {
+    i18n: { getMessage: (key: string) => english[key]?.message ?? '' },
+    runtime: { id: origin.startsWith('moz') ? 'dynacat@example.test' : 'dynacat-test', getURL: (path: string) => `${origin}/${path}` },
+    storage: { local: { get: async () => ({}) } },
+  })
+
+  await import('../src/popup')
+  document.querySelector<HTMLButtonElement>('#copy-address')!.click()
+  await vi.waitFor(() => expect(clipboard).toBe(origin))
+})

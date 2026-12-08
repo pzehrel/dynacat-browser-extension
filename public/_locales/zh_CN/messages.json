@@ -1,6 +1,6 @@
 {
   "pageLanguage": { "message": "zh-CN" },
-  "extensionDescription": { "message": "在 Chrome 新标签页显示你的 Dynacat 仪表盘。" },
+  "extensionDescription": { "message": "在新标签页显示你的 Dynacat 仪表盘。" },
   "settingsTitle": { "message": "Dynacat 设置" },
   "serverAddress": { "message": "服务器地址" },
   "save": { "message": "保存" },

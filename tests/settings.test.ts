@@ -11,10 +11,10 @@ const servers = [
 ] as const
 const [first, , other] = servers
 
-function mockBrowser(previous?: ServerConfig, revision?: unknown) {
+function mockBrowser(previous?: ServerConfig, revision?: unknown, origin = 'chrome-extension://dynacat-test', previousPattern = previous?.permissionPattern) {
   const stored: Record<string, unknown> = previous ? { [storageKey]: previous.baseURL } : {}
   if (revision !== undefined) stored[settingsRevisionKey] = revision
-  const grants = new Set(previous ? [previous.permissionPattern] : [])
+  const grants = new Set(previousPattern ? [previousPattern] : [])
   const removals: Array<{ removed: string, configured: string | undefined }> = []
   let queue = Promise.resolve()
 
@@ -39,7 +39,7 @@ function mockBrowser(previous?: ServerConfig, revision?: unknown) {
     }),
   }
   const runtime = {
-    getURL: (path: string) => `chrome-extension://dynacat-test/${path}`,
+    getURL: (path: string) => `${origin}/${path}`,
     onMessage: { addListener: vi.fn<typeof chrome.runtime.onMessage.addListener>() },
   }
   vi.stubGlobal('chrome', { permissions, storage: { local }, runtime })
@@ -151,4 +151,50 @@ it.each(concurrentSaves)('keeps access to the committed address across simultane
   expect(grants.has(committed.permissionPattern)).toBe(true)
   expect(local.set).toHaveBeenCalledTimes(results.filter(result => result === 'saved').length)
   for (const { removed, configured } of removals) expect(removed).not.toBe(configured)
+})
+
+const firefoxOrigin = 'moz-extension://26c2bfb8-d127-41b0-9459-ab47a2a08974'
+const firefoxSites = ['http://dash.test', 'https://dash.test', 'http://192.0.2.1', 'https://[::1]', 'http://xn--fsqu00a.test']
+const firefoxAddresses = firefoxSites.flatMap(site =>
+  ['', ':8080', ':8443'].map(port => ({ site, address: `${site}${port}/home/dash` })))
+
+it.each(firefoxAddresses)('Firefox saves $address with a grant that applies on that host', async ({ site, address }) => {
+  const { stored, grants } = mockBrowser(undefined, undefined, firefoxOrigin)
+
+  await expect(saveServer(parseServer(address)!)).resolves.toBe('saved')
+  expect(stored[storageKey]).toBe(address)
+  expect([...grants]).toEqual([`${site}/*`])
+})
+
+it.each(firefoxSites)('Firefox keeps the shared grant when changing ports on %s', async (site) => {
+  const previous = parseServer(`${site}:8080/dashboard`)!
+  const next = parseServer(`${site}:8443/apps`)!
+  const { stored, grants } = mockBrowser(previous, true, firefoxOrigin, `${site}/*`)
+
+  await expect(saveServer(next)).resolves.toBe('saved')
+  expect(stored).toEqual({ [storageKey]: next.baseURL, [settingsRevisionKey]: false })
+  expect([...grants]).toEqual([`${site}/*`])
+})
+
+it.each(firefoxSites)('Firefox revokes the old host after publishing the new host from %s', async (site) => {
+  const previous = parseServer(`${site}:8080/dash`)!
+  const { stored, grants, permissions } = mockBrowser(previous, false, firefoxOrigin, `${site}/*`)
+  const remove = permissions.remove.getMockImplementation()!
+  permissions.remove.mockImplementation((permission) => {
+    expect(stored[storageKey]).toBe(other.baseURL)
+    return remove(permission)
+  })
+
+  await expect(saveServer(other)).resolves.toBe('saved')
+  expect([...grants]).toEqual(['http://other.test/*'])
+})
+
+it.each(['chrome-extension://dynacat-test', firefoxOrigin])('saves after earlier access has already been revoked on %s', async (origin) => {
+  const { stored, grants, permissions } = mockBrowser(first, true, origin)
+  grants.clear()
+  permissions.remove.mockResolvedValueOnce(false)
+
+  await expect(saveServer(other)).resolves.toBe('saved')
+  expect(stored).toEqual({ [storageKey]: other.baseURL, [settingsRevisionKey]: false })
+  expect([...grants]).toEqual([origin === firefoxOrigin ? 'http://other.test/*' : 'http://other.test:8080/*'])
 })

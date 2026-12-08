@@ -5,11 +5,11 @@ import { build } from 'vite'
 import { expect, it } from 'vitest'
 import { version } from '../package.json'
 
-it('packages the new tab and toolbar popup without mandatory site access or page injection', async () => {
+it.each(['production', 'firefox'])('packages %s without mandatory site access or page injection', async (mode) => {
   const outDir = await mkdtemp(join(tmpdir(), 'dynacat-build-'))
 
   try {
-    await build({ build: { outDir }, logLevel: 'silent' })
+    await build({ mode, build: { outDir }, logLevel: 'silent' })
     const manifest = JSON.parse(await readFile(join(outDir, 'manifest.json'), 'utf8'))
     expect(manifest).toMatchObject({
       manifest_version: 3,
@@ -29,15 +29,28 @@ it('packages the new tab and toolbar popup without mandatory site access or page
           24: expect.any(String),
           32: expect.any(String),
         },
-        default_popup: 'popup.html',
       },
-      background: { service_worker: 'settings-worker.js', type: 'module' },
       permissions: ['storage'],
       optional_host_permissions: ['http://*/*', 'https://*/*'],
       content_security_policy: { extension_pages: expect.stringContaining('frame-src http: https:') },
     })
     expect(manifest).not.toHaveProperty('host_permissions')
     expect(manifest).not.toHaveProperty('content_scripts')
+
+    if (mode === 'firefox') {
+      expect(manifest.action).not.toHaveProperty('default_popup')
+      expect(manifest.background).toEqual({ scripts: ['settings-worker.js'], type: 'module' })
+      expect(manifest.browser_specific_settings.gecko).toMatchObject({
+        id: expect.any(String),
+        strict_min_version: '128.0',
+        data_collection_permissions: { required: ['none'] },
+      })
+    }
+    else {
+      expect(manifest.action.default_popup).toBe('popup.html')
+      expect(manifest.background).toEqual({ service_worker: 'settings-worker.js', type: 'module' })
+      expect(manifest).not.toHaveProperty('browser_specific_settings')
+    }
 
     const descriptionKey = /^__MSG_(\w+)__$/.exec(manifest.description ?? '')?.[1] ?? ''
     expect(descriptionKey, 'localized manifest description').not.toBe('')
@@ -79,9 +92,10 @@ it('packages the new tab and toolbar popup without mandatory site access or page
     expect(html).not.toMatch(/\bautofocus\b/i)
     expect(html).not.toMatch(/id="(?:open-settings|connection-settings|server-form)"/)
 
-    const popup = await readFile(join(outDir, manifest.action.default_popup), 'utf8')
+    const popup = await readFile(join(outDir, 'popup.html'), 'utf8')
     expect(popup).toContain('<label for="server-address" data-i18n="serverAddress">')
-    expect(await readFile(join(outDir, manifest.background.service_worker), 'utf8')).not.toBe('')
+    const background = manifest.background.service_worker ?? manifest.background.scripts[0]
+    expect(await readFile(join(outDir, background), 'utf8')).not.toBe('')
 
     for (const page of [html, popup]) {
       const messageKeys = [...page.matchAll(/\bdata-i18n="([^"]+)"/g)].map(([, key]) => key)

@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 env:
-  EXTENSION_ZIP: dynacat-browser-extension.zip
+  CHROMIUM_ZIP: dynacat-browser-extension-chromium.zip
+  GECKO_ZIP: dynacat-browser-extension-gecko.zip
 
 jobs:
   verify:
@@ -25,15 +26,22 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
-      - name: Package extension
-        working-directory: dist
+      - run: pnpm build:firefox
+      - name: Package extensions
         run: |
-          test -f manifest.json
-          python3 -m zipfile -c "../$EXTENSION_ZIP" .
-      - name: Upload build artifact
+          (cd dist && test -f manifest.json && python3 -m zipfile -c "../$CHROMIUM_ZIP" .)
+          (cd dist-firefox && test -f manifest.json && python3 -m zipfile -c "../$GECKO_ZIP" .)
+      - name: Upload Chromium build artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          path: ${{ env.EXTENSION_ZIP }}
+          path: ${{ env.CHROMIUM_ZIP }}
+          archive: false
+          if-no-files-found: error
+          overwrite: true
+      - name: Upload Gecko build artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: ${{ env.GECKO_ZIP }}
           archive: false
           if-no-files-found: error
           overwrite: true
@@ -49,24 +57,30 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8.0.2
         with:
-          name: ${{ env.EXTENSION_ZIP }}
+          name: ${{ env.CHROMIUM_ZIP }}
           skip-decompress: true
-      - name: Attach extension to GitHub Release
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: ${{ env.GECKO_ZIP }}
+          skip-decompress: true
+      - name: Attach extensions to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_ID: ${{ github.event.release.id }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          existing_asset=$(gh api --paginate "repos/$GH_REPO/releases/$RELEASE_ID/assets" \
-            --jq ".[] | select(.name == \"$EXTENSION_ZIP\") | [.state, .id] | join(\":\")")
-          case "$existing_asset" in
-            uploaded:*)
-              printf '%s already uploaded\n' "$EXTENSION_ZIP"
-              exit 0
-              ;;
-            starter:*)
-              gh api --method DELETE "repos/$GH_REPO/releases/assets/${existing_asset#starter:}"
-              ;;
-          esac
-          gh release upload -- "$RELEASE_TAG" "$EXTENSION_ZIP"
+          for archive in "$CHROMIUM_ZIP" "$GECKO_ZIP"; do
+            existing_asset=$(gh api --paginate "repos/$GH_REPO/releases/$RELEASE_ID/assets" \
+              --jq ".[] | select(.name == \"$archive\") | [.state, .id] | join(\":\")")
+            case "$existing_asset" in
+              uploaded:*)
+                printf '%s already uploaded\n' "$archive"
+                continue
+                ;;
+              starter:*)
+                gh api --method DELETE "repos/$GH_REPO/releases/assets/${existing_asset#starter:}"
+                ;;
+            esac
+            gh release upload -- "$RELEASE_TAG" "$archive"
+          done
